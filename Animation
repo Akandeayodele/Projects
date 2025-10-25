@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stream Intro</title>
+    <style>
+        /* Import a bold, modern font */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@800&display=swap');
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: #0a0a0a; /* Dark background */
+            color: #ffffff;
+            overflow: hidden; /* Hide elements outside the screen */
+        }
+
+        .intro-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .name {
+            font-size: 8vw; /* Responsive font size */
+            font-weight: 800;
+            text-transform: uppercase;
+            margin: -1vw 0; /* Tighten up the line-height */
+            /* This clip-path is optional for a "reveal" effect */
+            /* clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%); */
+        }
+        
+        /* * This is the magic. 
+         * Each letter will be a 'span' with this class.
+         * We set 'display: inline-block' so GSAP can transform it.
+         * We initially hide them with 'opacity: 0' and move them down.
+        */
+        .letter {
+            display: inline-block;
+            opacity: 0; /* Start hidden */
+            transform: translateY(100px); /* Start 100px down */
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="intro-container">
+        <h1 class="name" id="first-name">Akande</h1>
+        <h1 class="name" id="second-name">Ayodele</h1>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <script>
+        // 2. Utility function to split text into letter spans
+        function splitText(selector) {
+            let el = document.querySelector(selector);
+            if (!el) return;
+            let text = el.innerText;
+            el.innerHTML = ''; // Clear original text
+            text.split('').forEach(letter => {
+                let span = document.createElement('span');
+                span.className = 'letter';
+                // Handle spaces
+                if (letter === ' ') {
+                    span.innerHTML = '&nbsp;'; 
+                } else {
+                    span.innerText = letter;
+                }
+                el.appendChild(span);
+            });
+        }
+
+        // Split both names
+        splitText('#first-name');
+        splitText('#second-name');
+
+        // 3. Create the GSAP timeline
+        const tl = gsap.timeline();
+
+        // "BEAT 1: AKANDE" - Slam in
+        tl.to("#first-name .letter", {
+            y: 0, // Move to final position
+            opacity: 1, // Fade in
+            scale: 1, // Ensure final scale is 1
+            duration: 0.8,
+            ease: "back.out(1.7)", // This ease gives it a bouncy, energetic "snap"
+            stagger: 0.1 // Animates one letter at a time, 0.1s apart
+        })
+
+        // "BEAT 2: AYODELE" - Skew/glitch in
+        .to("#second-name .letter", {
+            y: 0,
+            opacity: 1,
+            skewX: 0, // Start skewed
+            duration: 0.6,
+            ease: "power4.out",
+            stagger: 0.08
+        }, "-=0.6") // Overlap with the end of the first animation
+
+        // "BEAT 3: THE DROP" - A hard pulse
+        .to(".letter", {
+            duration: 0.1,
+            scale: 1.2, // Pop bigger
+            ease: "power2.out",
+            stagger: 0.04, // Stagger the pulse
+            yoyo: true, // Go back to normal
+            repeat: 1 // Pop out and in
+        }, "+=0.2") // Wait 0.2s after the name is in
+
+        // "FINAL: FADE OUT"
+        .to(".intro-container", {
+            opacity: 0,
+            duration: 1,
+            delay: 1.5 // Hold the final name for 1.5 seconds
+        });
+
+    </script>
+</body>
+</html>
